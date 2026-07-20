@@ -1,116 +1,129 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ItFinTrack Pro</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ItFinTrack Pro - Dashboard</title>
+  <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    body { background-color: #f4f6f9; }
-    .app-container { max-width: 500px; margin: 20px auto; background: white; padding: 25px 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 123, 255, 0.1); }
-    .form-control:focus, .form-select:focus { border-color: #0d6efd; box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25); }
-    .nav-pills .nav-link { color: #495057; font-weight: 500; cursor: pointer; padding: 10px 5px; }
-    .nav-pills .nav-link.active { background-color: #0d6efd; font-weight: bold; color: white; }
-    .card-balance { background: linear-gradient(135deg, #0d6efd, #00d2ff); color: white; }
-    .preview-box { background-color: #f8f9fa; border-left: 4px solid #0d6efd; padding: 12px; border-radius: 4px; }
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .card {
+      border: none;
+      border-radius: 10px;
+    }
+    .table-hover tbody tr:hover {
+      background-color: rgba(13, 110, 253, 0.04);
+    }
+    .cursor-pointer {
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-  <div class="container app-container">
-    <h3 class="text-center mb-3 text-primary fw-bold">🚀 ItFinTrack</h3>
-    
-    <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-3 small">
-      <li class="nav-item"><a class="nav-link active" id="tab-manual" onclick="pindahTab('manual')">✍️ Manual</a></li>
-      <li class="nav-item"><a class="nav-link" id="tab-ai" onclick="pindahTab('ai')">🤖 AI</a></li>
-      <li class="nav-item"><a class="nav-link" id="tab-dashboard" onclick="pindahTab('dashboard')">📊 Dash</a></li>
-      <li class="nav-item"><a class="nav-link" id="tab-riwayat" onclick="pindahTab('riwayat')">📜 Riwayat</a></li>
-    </ul>
+  <div class="container py-4">
+    <h3 class="mb-4 fw-bold text-dark">Dashboard Arus Kas</h3>
 
-    <div id="statusLoading" class="text-center text-secondary mb-3">
-      <div class="spinner-border spinner-border-sm text-primary" role="status"></div><span class="ms-2" id="loadingText">Menyiapkan data...</span>
-    </div>
-
-    <div id="page-manual">
-      <div class="mb-3"><label class="form-label fw-bold text-muted small">JENIS TRANSAKSI</label><select id="jenisTransaksi" class="form-select border-primary" onchange="aturForm()" disabled><option value="Pengeluaran">📉 Pengeluaran</option><option value="Pemasukan">📈 Pemasukan</option></select></div>
-      <div class="mb-3"><div class="d-flex justify-content-between mb-1"><label class="form-label fw-bold text-muted small mb-0">TANGGAL</label><div class="form-check form-switch" id="wrapperCheckbox"><input class="form-check-input" type="checkbox" id="manualTanggal" onchange="toggleTanggal()"><label class="form-check-label text-muted small" for="manualTanggal">Manual</label></div></div><input type="date" id="tanggalInput" class="form-control" disabled></div>
-      <div class="mb-3"><label id="labelKategori" class="form-label fw-bold text-muted small">KATEGORI UTAMA</label><select id="kategori" class="form-select" onchange="updateSubKategori()" disabled><option value="">-- Pilih Kategori --</option></select></div>
-      <div id="wrapperSubKategori" class="mb-3"><label class="form-label fw-bold text-muted small">SUB-KATEGORI</label><select id="subKategori" class="form-select" disabled><option value="">-- Kategori Utama Dulu --</option></select></div>
-      <div class="mb-3"><label class="form-label fw-bold text-muted small">NOMINAL</label><div class="input-group"><span class="input-group-text fw-bold bg-primary-subtle border-primary">Rp</span><input type="text" id="nominal" class="form-control border-primary" inputmode="numeric" oninput="formatMasukanRupiah(this)" disabled><button class="btn btn-primary fw-bold px-3" type="button" id="btnNolRibu" onclick="tambahTigaNol()" disabled>+000</button></div></div>
-      <div class="mb-4"><label class="form-label fw-bold text-muted small">CATATAN (OPSIONAL)</label><input type="text" id="catatan" class="form-control" disabled></div>
-      <button id="btnSimpanManual" class="btn btn-primary w-100 btn-lg shadow-sm fw-bold" onclick="kirimDataManual()" disabled>Simpan Manual</button>
-    </div>
-
-    <div id="page-ai" class="d-none">
-      <div class="mb-3 bg-light p-3 rounded-3 border">
-        <label class="form-label fw-bold text-primary small text-uppercase">1. Tulis Atau Foto Struk</label>
-        <textarea id="promptTeks" class="form-control border-primary mb-3" rows="2" placeholder="Ketikan transaksi... (opsional jika upload struk)"></textarea>
-        <div class="input-group">
-          <input type="file" id="inputFotoStruk" class="form-control border-primary" accept="image/*" capture="environment">
-          <button class="btn btn-outline-danger fw-bold" type="button" onclick="document.getElementById('inputFotoStruk').value = ''">❌</button>
-        </div>
-        <div class="form-text small mb-0 mt-1">Gunakan kamera untuk memfoto struk kasir. AI akan mengekstrak nominal totalnya.</div>
-      </div>
-      <button id="btnProsesAI" class="btn btn-primary w-100 btn-lg shadow-sm fw-bold mb-4" onclick="analisisInputAI()">Analisis Dengan AI ✨</button>
-
-      <div id="boxPreview" class="d-none mb-3">
-        <label class="form-label fw-bold text-success small text-uppercase">2. Hasil Analisis AI</label>
-        <div class="preview-box shadow-sm mb-3 border-success border-start">
-          <div class="small"><strong>Jenis:</strong> <span id="pJenis">-</span></div>
-          <div class="small"><strong>Tanggal:</strong> <span id="pTanggal">-</span></div>
-          <div class="small"><strong>Kategori:</strong> <span id="pKategori">-</span></div>
-          <div class="small"><strong>Sub-Kategori:</strong> <span id="pSubKategori">-</span></div>
-          <div class="small"><strong>Nominal:</strong> <span id="pNominal" class="fw-bold text-danger">Rp 0</span></div>
-          <div class="small"><strong>Catatan:</strong> <span id="pCatatan">-</span></div>
-        </div>
-        <button id="btnSimpanAI" class="btn btn-success w-100 fw-bold" onclick="eksekusiSimpanAI()">Konfirmasi & Simpan ✔️</button>
-      </div>
-    </div>
-
-    <div id="page-dashboard" class="d-none">
-      <div class="card card-balance p-3 rounded-4 shadow-sm text-center mb-4"><span class="small opacity-75 fw-bold text-uppercase">Ending Balance</span><h2 class="fw-bold my-1" id="txtEndingBalance">Rp 0</h2><div class="d-flex justify-content-around mt-2 pt-2 border-top border-white border-opacity-25 small"><div>⬇️ Masuk: <span id="txtTotalMasuk" class="fw-bold">Rp 0</span></div><div>⬆️ Keluar: <span id="txtTotalKeluar" class="fw-bold">Rp 0</span></div></div></div>
-      <div class="mb-3 p-3 bg-light rounded-3 shadow-sm border border-secondary-subtle"><label class="form-label fw-bold text-dark small text-uppercase">📅 Filter Bulan Pengeluaran</label><select id="filterBulan" class="form-select border-primary fw-bold" onchange="tampilkanKategoriPerBulan()"></select></div>
-      <div class="mb-4"><label class="form-label fw-bold text-muted small text-uppercase">📊 Rincian Pengeluaran</label><div class="table-responsive"><table class="table table-hover align-middle bg-white rounded-3 shadow-sm small"><thead class="table-warning text-center fw-bold"><tr><th>Kategori Utama</th><th style="width: 45%;">Total Keluar</th></tr></thead><tbody id="tabelBodyKategori"></tbody></table></div></div>
-      <div><label class="form-label fw-bold text-muted small text-uppercase">📝 Histori Arus Kas</label><div class="table-responsive"><table class="table table-hover align-middle bg-white rounded-3 shadow-sm small"><thead class="table-primary text-center"><tr><th>Bulan</th><th>Masuk</th><th>Keluar</th><th>Net</th></tr></thead><tbody id="tabelBodyRekap"></tbody></table></div></div>
-    </div>
-
-    <div id="page-riwayat" class="d-none">
-      <h5 class="fw-bold text-center mb-3">📜 Riwayat Transaksi</h5>
-
-      <div class="mb-3 p-3 bg-light rounded-3 shadow-sm border border-secondary-subtle">
-        <label class="form-label fw-bold text-dark small text-uppercase">📅 Filter Bulan</label>
-        <select id="filterBulanRiwayat" class="form-select border-primary fw-bold" onchange="renderRiwayatTabel()">
-          <option value="">Memuat filter...</option>
+    <!-- Filter Bulan & Tahun -->
+    <div class="row g-2 mb-4">
+      <div class="col-6 col-md-3">
+        <select id="filterBulan" class="form-select shadow-sm" onchange="fetchDashboardData()">
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
         </select>
       </div>
-      
-      <ul class="nav nav-tabs nav-fill mb-3 small" style="border-bottom: 2px solid #dee2e6;">
-        <li class="nav-item">
-          <a class="nav-link active fw-bold text-danger" id="subtab-pengeluaran" style="cursor:pointer;" onclick="pindahSubTabRiwayat('pengeluaran')">📉 Pengeluaran</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link fw-bold text-success" id="subtab-pemasukan" style="cursor:pointer;" onclick="pindahSubTabRiwayat('pemasukan')">📈 Pemasukan</a>
-        </li>
-      </ul>
+      <div class="col-6 col-md-3">
+        <select id="filterTahun" class="form-select shadow-sm" onchange="fetchDashboardData()">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+      </div>
+    </div>
 
-      <div id="konten-pengeluaran">
+    <!-- Ringkasan Saldo -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card shadow-sm p-3 border-start border-success border-4">
+          <span class="text-muted small">Total Pemasukan</span>
+          <h4 class="fw-bold text-success mb-0 mt-1" id="totalPemasukan">Rp 0</h4>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm p-3 border-start border-danger border-4">
+          <span class="text-muted small">Total Pengeluaran</span>
+          <h4 class="fw-bold text-danger mb-0 mt-1" id="totalPengeluaran">Rp 0</h4>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm p-3 border-start border-primary border-4">
+          <span class="text-muted small">Saldo Akhir</span>
+          <h4 class="fw-bold text-primary mb-0 mt-1" id="saldoAkhir">Rp 0</h4>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rincian Kategori Utama -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold">Rincian Pengeluaran per Kategori Utama</h6>
+        <small class="text-muted">Klik baris kategori untuk memfilter tabel sub-kategori di bawahnya</small>
+      </div>
+      <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle bg-white rounded-3 shadow-sm small" id="tabel-pengeluaran-terakhir">
-            <thead class="table-danger text-center">
-              <tr><th>Tanggal</th><th>Kategori</th><th>Nominal</th><th>Catatan</th></tr>
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Kategori Utama</th>
+                <th class="text-end">Total Pengeluaran</th>
+                <th class="pe-3" style="width: 30%;">Proporsi</th>
+              </tr>
             </thead>
-            <tbody></tbody>
+            <tbody id="categoryTableBody">
+              <tr><td colspan="3" class="text-center py-3 text-muted">Memuat data...</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
+    </div>
 
-      <div id="konten-pemasukan" class="d-none">
+    <!-- Rincian Sub-Kategori (BARU) -->
+    <div class="card shadow-sm" id="subCategorySection">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 flex-wrap gap-2">
+        <h6 class="mb-0 fw-bold">Rincian Pengeluaran per Sub-Kategori</h6>
+        <div style="min-width: 220px;">
+          <select id="filterKategoriUtama" class="form-select form-select-sm" onchange="renderSubCategoryDetails()">
+            <option value="ALL">Semua Kategori Utama</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle bg-white rounded-3 shadow-sm small" id="tabel-pemasukan-terakhir">
-            <thead class="table-success text-center">
-              <tr><th>Tanggal</th><th>Kategori</th><th>Nominal</th><th>Catatan</th></tr>
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Sub-Kategori</th>
+                <th>Kategori Utama</th>
+                <th class="text-end">Total</th>
+                <th class="pe-3" style="width: 25%;">Proporsi</th>
+              </tr>
             </thead>
-            <tbody></tbody>
+            <tbody id="subCategoryTableBody">
+              <tr><td colspan="4" class="text-center py-3 text-muted">Memuat data...</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -118,278 +131,179 @@
 
   </div>
 
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
   <script>
-    // -------------------------------------------------------------------------
-    // WAJIB: GANTI URL DI BAWAH INI DENGAN WEB APP URL DARI GOOGLE APPS SCRIPT!
-    // -------------------------------------------------------------------------
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxoBnhxnaJAp_6Gc0zEsKyLJE5ntOM6k_MevvS2akHmxweUFnywa_nLoxzPPjFnNpFoxw/exec";
+    // GANTI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoBnhxnaJAp_6Gc0zEsKyLJE5ntOM6k_MevvS2akHmxweUFnywa_nLoxzPPjFnNpFoxw/exec"; 
 
-    let dataMasterKategori = {}; let cacheDataDashboard = null; let dataTeranalisisAI = null;
-    let cacheRiwayatData = { pengeluaran: [], pemasukan: [] };
+    // Variabel penyimpan state sub-kategori
+    let globalSubCategoryData = {};
+    let globalTotalPengeluaran = 0;
 
-    function formatRupiah(angka) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka); }
-    function formatMasukanRupiah(el) { let a=el.value.replace(/\D/g, ""); el.value=a?new Intl.NumberFormat('id-ID').format(a):""; }
-    function tambahTigaNol() { const el=document.getElementById("nominal"); let a=el.value.replace(/\D/g, ""); if(a) el.value=new Intl.NumberFormat('id-ID').format(a+"000"); }
-    function getHariIni() { const t=new Date(); return new Date(t.getTime()-(t.getTimezoneOffset()*60000)).toISOString().split('T')[0]; }
+    // Set filter bulan & tahun ke waktu saat ini saat load
+    window.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      document.getElementById('filterBulan').value = String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById('filterTahun').value = String(now.getFullYear());
+      fetchDashboardData();
+    });
 
-    // --- FUNGSI BANTUAN API FETCH (PENGGANTI GOOGLE.SCRIPT.RUN) ---
-    async function apiGet(action) {
-      try {
-        const response = await fetch(`${GAS_WEB_APP_URL}?action=${action}`);
-        return await response.json();
-      } catch (err) {
-        console.error("Gagal GET:", err);
-        alert("Gagal terhubung ke server Google Sheets. Pastikan Web App URL sudah benar.");
-        return null;
-      }
-    }
+    // Mengambil data dari backend
+    function fetchDashboardData() {
+      const bulan = document.getElementById('filterBulan').value;
+      const tahun = document.getElementById('filterTahun').value;
+      
+      document.getElementById('categoryTableBody').innerHTML = '<tr><td colspan="3" class="text-center py-3 text-muted">Memuat data...</td></tr>';
+      document.getElementById('subCategoryTableBody').innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted">Memuat data...</td></tr>';
 
-    async function apiPost(payload) {
-      try {
-        // Tanpa header Content-Type agar tidak memicu CORS Preflight (OPTIONS) error di Google Script
-        const response = await fetch(GAS_WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
+      fetch(`${SCRIPT_URL}?action=getDashboard&bulan=${bulan}&tahun=${tahun}`)
+        .then(response => response.json())
+        .then(res => {
+          if (res.status === "success") {
+            updateDashboardUI(res.data);
+          } else {
+            alert("Gagal mengambil data dashboard");
+          }
+        })
+        .catch(err => {
+          console.error("Error fetching data:", err);
+          alert("Terjadi kesalahan koneksi.");
         });
-        return await response.json();
-      } catch (err) {
-        console.error("Gagal POST:", err);
-        alert("Gagal mengirim data ke server Google Sheets: " + err.message);
-        return null;
-      }
     }
 
-    window.onload = async function() {
-      document.getElementById("tanggalInput").value = getHariIni();
-      const kat = await apiGet('getDaftarKategori');
-      if (kat) {
-        dataMasterKategori = kat; 
-        document.getElementById("jenisTransaksi").disabled = false; 
-        document.getElementById("nominal").disabled = false;
-        document.getElementById("btnNolRibu").disabled = false; 
-        document.getElementById("catatan").disabled = false; 
-        aturForm(); 
-        document.getElementById("statusLoading").classList.add("d-none"); 
-        document.getElementById("btnSimpanManual").disabled = false;
-      }
-    };
+    // Memperbarui UI Dashboard
+    function updateDashboardUI(data) {
+      // 1. Update Kartu Ringkasan
+      globalTotalPengeluaran = Number(data.totalPengeluaran) || 0;
+      document.getElementById('totalPemasukan').textContent = formatRupiah(data.totalPemasukan || 0);
+      document.getElementById('totalPengeluaran').textContent = formatRupiah(globalTotalPengeluaran);
+      document.getElementById('saldoAkhir').textContent = formatRupiah((data.totalPemasukan || 0) - globalTotalPengeluaran);
 
-    function pindahTab(nama) {
-      ['manual','ai','dashboard', 'riwayat'].forEach(t=>{
-        document.getElementById('tab-'+t).classList.remove('active'); 
-        document.getElementById('page-'+t).classList.add('d-none');
+      // 2. Simpan & Render Sub-Kategori
+      globalSubCategoryData = data.subCategorySummary || {};
+      populateCategoryFilter(Object.keys(globalSubCategoryData));
+      renderSubCategoryDetails();
+
+      // 3. Render Tabel Kategori Utama
+      const catTbody = document.getElementById('categoryTableBody');
+      catTbody.innerHTML = '';
+      const catSummary = data.categorySummary || {};
+      const catKeys = Object.keys(catSummary).filter(k => k && k !== "undefined" && k !== "Pemasukan");
+
+      if (catKeys.length === 0) {
+        catTbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted">Tidak ada pengeluaran bulan ini.</td></tr>';
+        return;
+      }
+
+      // Urutkan kategori terbesar ke terkecil
+      catKeys.sort((a, b) => catSummary[b] - catSummary[a]);
+
+      catKeys.forEach(kategori => {
+        const total = catSummary[kategori];
+        const persentase = globalTotalPengeluaran > 0 ? ((total / globalTotalPengeluaran) * 100).toFixed(1) : 0;
+        
+        const tr = document.createElement('tr');
+        tr.className = "cursor-pointer";
+        tr.title = `Klik untuk melihat rincian sub-kategori ${kategori}`;
+        
+        // Fitur Click-to-Filter
+        tr.onclick = () => {
+          document.getElementById('filterKategoriUtama').value = kategori;
+          renderSubCategoryDetails();
+          document.getElementById('subCategorySection').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        tr.innerHTML = `
+          <td class="ps-3 fw-medium text-primary">${kategori}</td>
+          <td class="text-end fw-semibold">${formatRupiah(total)}</td>
+          <td class="pe-3">
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height: 6px;">
+                <div class="progress-bar bg-danger" role="progressbar" style="width: ${persentase}%"></div>
+              </div>
+              <span class="small text-muted text-end" style="min-width: 42px;">${persentase}%</span>
+            </div>
+          </td>
+        `;
+        catTbody.appendChild(tr);
       });
-      document.getElementById('tab-'+nama).classList.add('active'); 
-      document.getElementById('page-'+nama).classList.remove('d-none');
-      
-      if(nama === 'dashboard') loadDashboardData();
-      if(nama === 'riwayat') muatRiwayatKonten();
     }
 
-    // -- LOGIKA MANUAL --
-    function toggleTanggal() { const isM=document.getElementById("manualTanggal").checked; const ti=document.getElementById("tanggalInput"); ti.disabled=!isM; if(!isM) ti.value=getHariIni(); else ti.focus(); }
-    function aturForm() {
-      const j=document.getElementById("jenisTransaksi").value; const k=document.getElementById("kategori"); k.disabled=false; k.innerHTML='<option value="">-- Pilih --</option>';
-      if(j==="Pemasukan") { document.getElementById("wrapperSubKategori").classList.add("d-none"); document.getElementById("wrapperCheckbox").classList.add("d-none"); document.getElementById("tanggalInput").disabled=false; k.innerHTML=`<option value="Gaji Bulanan">Gaji Bulanan</option><option value="Freelance">Freelance</option><option value="Investasi">Investasi</option><option value="Lain-lain">Lain-lain</option>`; }
-      else { document.getElementById("wrapperSubKategori").classList.remove("d-none"); document.getElementById("wrapperCheckbox").classList.remove("d-none"); document.getElementById("manualTanggal").checked=false; document.getElementById("tanggalInput").disabled=true; document.getElementById("tanggalInput").value=getHariIni(); for(let u in dataMasterKategori) k.innerHTML+=`<option value="${u}">${u}</option>`; updateSubKategori(); }
-    }
-    function updateSubKategori() {
-      const ku=document.getElementById("kategori").value; const sub=document.getElementById("subKategori"); sub.innerHTML='<option value="">-- Pilih --</option>';
-      if(ku&&dataMasterKategori[ku]){ sub.disabled=false; dataMasterKategori[ku].forEach(s=>sub.innerHTML+=`<option value="${s}">${s}</option>`); } else sub.disabled=true;
-    }
-    
-    async function kirimDataManual() {
-      const nom=document.getElementById("nominal").value.replace(/\./g,""); const btn=document.getElementById("btnSimpanManual");
-      const d={jenisTransaksi:document.getElementById("jenisTransaksi").value, tanggal:document.getElementById("tanggalInput").value, kategori:document.getElementById("kategori").value, subKategori:document.getElementById("subKategori").value, nominal:nom, catatan:document.getElementById("catatan").value};
-      if(!d.tanggal||!d.kategori||(d.jenisTransaksi==="Pengeluaran"&&!d.subKategori)||!nom) return alert("Lengkapi data!");
+    // Mengisi opsi dropdown filter
+    function populateCategoryFilter(categories) {
+      const selectEl = document.getElementById('filterKategoriUtama');
+      selectEl.innerHTML = '<option value="ALL">Semua Kategori Utama</option>';
       
-      btn.disabled=true; btn.innerHTML="Menyimpan...";
-      const res = await apiPost({ action: 'tambahData', data: d });
+      categories
+        .filter(cat => cat && cat !== "undefined" && cat !== "Pemasukan")
+        .sort()
+        .forEach(cat => {
+          const option = document.createElement('option');
+          option.value = cat;
+          option.textContent = cat;
+          selectEl.appendChild(option);
+        });
+    }
+
+    // Merender tabel rincian Sub-Kategori
+    function renderSubCategoryDetails() {
+      const selectedCat = document.getElementById('filterKategoriUtama').value;
+      const tbody = document.getElementById('subCategoryTableBody');
+      tbody.innerHTML = '';
       
-      if(res && res.status === 'sukses') {
-        alert("✔️ Tersimpan!"); 
-        document.getElementById("nominal").value=""; 
-        document.getElementById("catatan").value=""; 
-        aturForm(); 
-      } else {
-        alert("Gagal menyimpan data.");
+      let rowsData = [];
+      let totalFilteredExpense = 0;
+
+      for (const [kategori, subCats] of Object.entries(globalSubCategoryData)) {
+        // Abaikan data yang bukan pengeluaran atau kosong
+        if (!kategori || kategori === "undefined" || kategori === "Pemasukan") continue;
+
+        if (selectedCat === 'ALL' || selectedCat === kategori) {
+          for (const [subKategori, jumlah] of Object.entries(subCats)) {
+            if (!subKategori || subKategori === "undefined") continue;
+            rowsData.push({ kategori, subKategori, jumlah: Number(jumlah) });
+            totalFilteredExpense += Number(jumlah);
+          }
+        }
       }
-      btn.disabled=false; btn.innerHTML="Simpan Manual";
-    }
 
-    // -- LOGIKA AI MULTIMODAL --
-    function analisisInputAI() {
-      const teks = document.getElementById("promptTeks").value.trim();
-      const fileInput = document.getElementById("inputFotoStruk");
-      const file = fileInput.files[0];
-      if(!teks && !file) { alert("Tuliskan transaksi atau upload foto struk!"); return; }
-      const btn = document.getElementById("btnProsesAI");
-      const loader = document.getElementById("statusLoading");
-      btn.disabled = true; document.getElementById("loadingText").innerHTML = "AI sedang membaca struk...";
-      loader.classList.remove("d-none"); document.getElementById("boxPreview").classList.add("d-none");
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) { const base64String = e.target.result.split(',')[1]; kirimKeBackend(teks, base64String, file.type); };
-        reader.readAsDataURL(file);
-      } else { kirimKeBackend(teks, null, null); }
-    }
+      rowsData.sort((a, b) => b.jumlah - a.jumlah);
 
-    async function kirimKeBackend(teks, base64, mimeType) {
-      const btn = document.getElementById("btnProsesAI"); const loader = document.getElementById("statusLoading");
-      const res = await apiPost({
-        action: 'prosesInputAI',
-        promptTeks: teks,
-        gambarBase64: base64,
-        mimeType: mimeType
+      if (rowsData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada rincian sub-kategori untuk filter ini.</td></tr>';
+        return;
+      }
+
+      rowsData.forEach(item => {
+        const persentase = totalFilteredExpense > 0 ? ((item.jumlah / totalFilteredExpense) * 100).toFixed(1) : 0;
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="ps-3 fw-medium">${item.subKategori}</td>
+          <td><span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">${item.kategori}</span></td>
+          <td class="text-end fw-semibold">${formatRupiah(item.jumlah)}</td>
+          <td class="pe-3">
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height: 6px;">
+                <div class="progress-bar bg-primary" role="progressbar" style="width: ${persentase}%"></div>
+              </div>
+              <span class="small text-muted text-end" style="min-width: 42px;">${persentase}%</span>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
-      
-      btn.disabled = false; loader.classList.add("d-none");
-      if(res && res.status === "sukses") {
-        dataTeranalisisAI = res.data; 
-        document.getElementById("pJenis").innerHTML = dataTeranalisisAI.jenisTransaksi; 
-        document.getElementById("pTanggal").innerHTML = dataTeranalisisAI.tanggal;
-        document.getElementById("pKategori").innerHTML = dataTeranalisisAI.kategori; 
-        document.getElementById("pSubKategori").innerHTML = dataTeranalisisAI.subKategori;
-        document.getElementById("pNominal").className = "fw-bold " + (dataTeranalisisAI.jenisTransaksi === "Pemasukan" ? "text-success" : "text-danger");
-        document.getElementById("pNominal").innerHTML = formatRupiah(dataTeranalisisAI.nominal); 
-        document.getElementById("pCatatan").innerHTML = dataTeranalisisAI.catatan;
-        document.getElementById("boxPreview").classList.remove("d-none");
-      } else { 
-        alert(res ? res.pesan : "Gagal memproses struk dengan AI."); 
-      }
     }
 
-    async function eksekusiSimpanAI() {
-      if(!dataTeranalisisAI) return;
-      const btn = document.getElementById("btnSimpanAI"); btn.disabled = true; btn.innerHTML = "Menyimpan...";
-      
-      const res = await apiPost({ action: 'tambahData', data: dataTeranalisisAI });
-      if(res && res.status === 'sukses') {
-        alert("✔️ Struk berhasil dicatat!"); 
-        document.getElementById("promptTeks").value = ""; 
-        document.getElementById("inputFotoStruk").value = "";
-        document.getElementById("boxPreview").classList.add("d-none"); 
-        dataTeranalisisAI = null; 
-      } else {
-        alert("Gagal menyimpan data AI.");
-      }
-      btn.disabled = false; btn.innerHTML = "Konfirmasi & Simpan ✔️";
-    }
-
-    // -- LOGIKA DASHBOARD --
-    async function loadDashboardData() {
-      const l=document.getElementById("statusLoading"); document.getElementById("loadingText").innerHTML="Memuat Dashboard..."; l.classList.remove("d-none");
-      const r = await apiGet('getDashboardData');
-      if(r) {
-        cacheDataDashboard=r; document.getElementById("txtEndingBalance").innerHTML=formatRupiah(r.currentBalance); document.getElementById("txtTotalMasuk").innerHTML=formatRupiah(r.totalPemasukan); document.getElementById("txtTotalKeluar").innerHTML=formatRupiah(r.totalPengeluaran);
-        const tb=document.getElementById("tabelBodyRekap"); const sb=document.getElementById("filterBulan"); tb.innerHTML=""; const last=sb.value; sb.innerHTML="";
-        const blns=Object.keys(r.rekapBulanan).sort().reverse();
-        if(blns.length===0){ tb.innerHTML=`<tr><td colspan="4" class="text-center text-muted">Kosong</td></tr>`; sb.innerHTML=`<option>--Kosong--</option>`;}
-        blns.forEach(b=>{
-          const dt=r.rekapBulanan[b]; const n=dt.masuk-dt.keluar; tb.innerHTML+=`<tr><td class="text-center fw-bold">${b}</td><td class="text-end text-success">${formatRupiah(dt.masuk)}</td><td class="text-end text-danger">${formatRupiah(dt.keluar)}</td><td class="text-end fw-bold ${n>=0?'text-success':'text-danger'}">${formatRupiah(n)}</td></tr>`;
-          sb.innerHTML+=`<option value="${b}">📅 ${b}</option>`;
-        });
-        if(last&&blns.includes(last)) sb.value=last; else if(blns.length>0) sb.value=blns[0];
-        tampilkanKategoriPerBulan(); 
-      }
-      l.classList.add("d-none");
-    }
-    
-    function tampilkanKategoriPerBulan() {
-      const v=document.getElementById("filterBulan").value; const tb=document.getElementById("tabelBodyKategori"); tb.innerHTML="";
-      if(!cacheDataDashboard||!v||!cacheDataDashboard.rekapKategoriBulanan[v]) return tb.innerHTML=`<tr><td colspan="2" class="text-center text-muted">Kosong</td></tr>`;
-      const dt=cacheDataDashboard.rekapKategoriBulanan[v]; let t=0;
-      for(let k in dt){ t+=dt[k]; tb.innerHTML+=`<tr><td class="fw-bold text-secondary">🔹 ${k}</td><td class="text-end fw-bold text-danger">${formatRupiah(dt[k])}</td></tr>`; }
-      tb.innerHTML+=`<tr class="table-secondary fw-bold"><td>TOTAL KELUAR</td><td class="text-end text-danger">${formatRupiah(t)}</td></tr>`;
-    }
-
-    // -- LOGIKA RIWAYAT TRANSAKSI --
-    function pindahSubTabRiwayat(jenis) {
-      document.getElementById('subtab-pengeluaran').classList.remove('active', 'border-danger');
-      document.getElementById('subtab-pemasukan').classList.remove('active', 'border-success');
-      document.getElementById('konten-pengeluaran').classList.add('d-none');
-      document.getElementById('konten-pemasukan').classList.add('d-none');
-      
-      const activeTab = document.getElementById('subtab-' + jenis);
-      activeTab.classList.add('active');
-      if(jenis === 'pengeluaran') activeTab.style.borderBottom = "2px solid #dc3545";
-      if(jenis === 'pemasukan') activeTab.style.borderBottom = "2px solid #198754";
-      
-      document.getElementById('konten-' + jenis).classList.remove('d-none');
-    }
-
-    async function muatRiwayatKonten() {
-      const l = document.getElementById("statusLoading"); 
-      document.getElementById("loadingText").innerHTML = "Memuat Riwayat..."; 
-      l.classList.remove("d-none");
-      
-      document.querySelector("#tabel-pengeluaran-terakhir tbody").innerHTML = "<tr><td colspan='4' class='text-center'>Memuat...</td></tr>";
-      document.querySelector("#tabel-pemasukan-terakhir tbody").innerHTML = "<tr><td colspan='4' class='text-center'>Memuat...</td></tr>";
-
-      const res = await apiGet('getRiwayatTransaksiTerakhir');
-      l.classList.add("d-none");
-      
-      if (res) {
-        cacheRiwayatData = res; 
-        const t = new Date();
-        const currentBulan = new Date(t.getTime() - (t.getTimezoneOffset() * 60000)).toISOString().substring(0, 7);
-        
-        let setBulan = new Set();
-        setBulan.add(currentBulan);
-        
-        [...res.pengeluaran, ...res.pemasukan].forEach(item => {
-          if(item.tanggal) setBulan.add(item.tanggal.substring(0, 7)); 
-        });
-        
-        let arrayBulan = Array.from(setBulan).sort().reverse(); 
-        
-        const selectFilter = document.getElementById("filterBulanRiwayat");
-        selectFilter.innerHTML = ""; 
-        
-        arrayBulan.forEach(b => {
-          selectFilter.innerHTML += `<option value="${b}">${b}</option>`;
-        });
-
-        selectFilter.value = currentBulan;
-        renderRiwayatTabel();
-      }
-    }
-
-    function renderRiwayatTabel() {
-      const filterBulan = document.getElementById("filterBulanRiwayat").value;
-      
-      let dataPengeluaran = cacheRiwayatData.pengeluaran.filter(item => item.tanggal && item.tanggal.startsWith(filterBulan));
-      let dataPemasukan = cacheRiwayatData.pemasukan.filter(item => item.tanggal && item.tanggal.startsWith(filterBulan));
-
-      let htmlPengeluaran = "";
-      if (dataPengeluaran.length === 0) {
-        htmlPengeluaran = "<tr><td colspan='4' class='text-center text-muted py-3'>Belum ada pengeluaran di bulan ini</td></tr>";
-      } else {
-        dataPengeluaran.forEach(function(item) {
-          htmlPengeluaran += `<tr>
-            <td>${item.tanggal}</td>
-            <td>${item.kategori}<br><small class="text-muted">${item.subKategori}</small></td>
-            <td class="text-danger fw-bold text-end">${formatRupiah(item.nominal)}</td>
-            <td>${item.catatan || '-'}</td>
-          </tr>`;
-        });
-      }
-      document.querySelector("#tabel-pengeluaran-terakhir tbody").innerHTML = htmlPengeluaran;
-
-      let htmlPemasukan = "";
-      if (dataPemasukan.length === 0) {
-        htmlPemasukan = "<tr><td colspan='4' class='text-center text-muted py-3'>Belum ada pemasukan di bulan ini</td></tr>";
-      } else {
-        dataPemasukan.forEach(function(item) {
-          htmlPemasukan += `<tr>
-            <td>${item.tanggal}</td>
-            <td>${item.kategori}</td>
-            <td class="text-success fw-bold text-end">${formatRupiah(item.nominal)}</td>
-            <td>${item.catatan || '-'}</td>
-          </tr>`;
-        });
-      }
-      document.querySelector("#tabel-pemasukan-terakhir tbody").innerHTML = htmlPemasukan;
+    // Formatting Rupiah
+    function formatRupiah(number) {
+      return new Intl.NumberFormat('id-ID', { 
+        style: 'currency', 
+        currency: 'IDR', 
+        minimumFractionDigits: 0 
+      }).format(number);
     }
   </script>
 </body>
