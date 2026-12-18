@@ -43,6 +43,160 @@
       padding-right: max(12px, env(safe-area-inset-right));
     }
 
+    /* LOCKSCREEN ALA IPHONE */
+    .lockscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 44px) 24px calc(var(--safe-bottom) + 36px);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.25), transparent 45%),
+        linear-gradient(160deg, #0b1220 0%, #111c33 55%, #090e18 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      color: #ffffff;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .lockscreen.unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .lock-top {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .lock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-size: 1.25rem;
+    }
+
+    .lock-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .lock-subtitle {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.72);
+      min-height: 20px;
+    }
+
+    .lock-subtitle.error {
+      color: #fda4af;
+      font-weight: 600;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 16px;
+      margin-top: 26px;
+      justify-content: center;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.8px solid rgba(255, 255, 255, 0.75);
+      background: transparent;
+      transition: all 0.14s ease;
+    }
+
+    .pin-dot.filled {
+      background: #ffffff;
+      border-color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .pin-dots.shake {
+      animation: iosShake 0.36s ease;
+    }
+
+    @keyframes iosShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-12px); }
+      40% { transform: translateX(12px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+
+    .keypad {
+      width: 100%;
+      max-width: 296px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px 22px;
+      justify-items: center;
+      margin-bottom: 10px;
+    }
+
+    .key-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s ease, transform 0.08s ease;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .key-btn:active {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(0.95);
+    }
+
+    .key-num {
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    .key-letters {
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      opacity: 0.78;
+      margin-top: 2px;
+      min-height: 9px;
+    }
+
+    .key-action {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .key-action:active {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* APLIKASI UTAMA */
     .app-container {
       width: 100%;
       max-width: 440px;
@@ -71,6 +225,12 @@
       margin: 0;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .brand-badge {
       font-size: 0.72rem;
       font-weight: 700;
@@ -80,7 +240,17 @@
       border-radius: 999px;
     }
 
-    /* Hindari auto-zoom Safari iOS pada input/select/textarea */
+    .btn-lock-mini {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .form-control,
     .form-select,
     .input-group-text {
@@ -113,7 +283,6 @@
       box-shadow: 0 0 0 4px var(--accent-soft);
     }
 
-    /* Navigasi pill responsif untuk jempol */
     .nav-pills {
       gap: 4px;
       background-color: #eef2f7 !important;
@@ -217,10 +386,46 @@
 </head>
 <body>
 
+  <!-- LOCKSCREEN ALA IPHONE -->
+  <section id="lockscreen" class="lockscreen" aria-label="Kunci layar">
+    <div class="lock-top">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">ItFinTrack</div>
+      <div id="lockSubtitle" class="lock-subtitle">Masukkan kode sandi</div>
+      <div id="pinDots" class="pin-dots" aria-hidden="true">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+    </div>
+
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="tekanAngka('1')"><span class="key-num">1</span><span class="key-letters"></span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('2')"><span class="key-num">2</span><span class="key-letters">ABC</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('3')"><span class="key-num">3</span><span class="key-letters">DEF</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('4')"><span class="key-num">4</span><span class="key-letters">GHI</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('5')"><span class="key-num">5</span><span class="key-letters">JKL</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('6')"><span class="key-num">6</span><span class="key-letters">MNO</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('7')"><span class="key-num">7</span><span class="key-letters">PQRS</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('8')"><span class="key-num">8</span><span class="key-letters">TUV</span></button>
+      <button type="button" class="key-btn" onclick="tekanAngka('9')"><span class="key-num">9</span><span class="key-letters">WXYZ</span></button>
+      <button type="button" class="key-btn key-action" onclick="hapusSemuaPin()">Reset</button>
+      <button type="button" class="key-btn" onclick="tekanAngka('0')"><span class="key-num">0</span><span class="key-letters"></span></button>
+      <button type="button" class="key-btn key-action" onclick="hapusSatuPin()" aria-label="Hapus digit">⌫</button>
+    </div>
+  </section>
+
+  <!-- KONTEN APLIKASI -->
   <div class="container app-container">
     <div class="app-header">
       <h1 class="brand-title">🚀 ItFinTrack</h1>
-      <span class="brand-badge" id="badgeKategoriStatus">AI First</span>
+      <div class="header-actions">
+        <span class="brand-badge" id="badgeKategoriStatus">AI First</span>
+        <button type="button" class="btn-lock-mini" onclick="kunciAplikasi()">🔒</button>
+      </div>
     </div>
 
     <ul class="nav nav-pills nav-fill mb-3" role="tablist">
@@ -419,11 +624,88 @@
 
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzGFKFySAFwRNpoECDJG62T2QFCkg7HzuOd8H7jTsRaTYz-YAR90xcYYg_N-6ekRuazkQ/exec";
+    const APP_PIN = "150561";
 
+    let pinBuffer = "";
     let dataMasterKategori = {};
     let cacheDataDashboard = null;
     let dataTeranalisisAI = null;
     let cacheRiwayatData = { pengeluaran: [], pemasukan: [] };
+
+    // -- LOGIKA LOCKSCREEN --
+    function renderPinDots() {
+      const dots = document.querySelectorAll("#pinDots .pin-dot");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < pinBuffer.length);
+      });
+    }
+
+    function getarHaptic(pola = 12) {
+      if (navigator.vibrate) navigator.vibrate(pola);
+    }
+
+    function tekanAngka(digit) {
+      if (pinBuffer.length >= APP_PIN.length) return;
+      pinBuffer += digit;
+      renderPinDots();
+      getarHaptic(10);
+
+      const sub = document.getElementById("lockSubtitle");
+      sub.textContent = "Masukkan kode sandi";
+      sub.classList.remove("error");
+
+      if (pinBuffer.length === APP_PIN.length) {
+        if (pinBuffer === APP_PIN) {
+          sessionStorage.setItem("itfintrack_unlocked", "1");
+          document.getElementById("lockscreen").classList.add("unlocked");
+          pinBuffer = "";
+          renderPinDots();
+        } else {
+          getarHaptic([35, 40, 35]);
+          const dotsWrap = document.getElementById("pinDots");
+          dotsWrap.classList.remove("shake");
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add("shake");
+          sub.textContent = "Kode sandi salah, coba lagi";
+          sub.classList.add("error");
+          setTimeout(() => {
+            pinBuffer = "";
+            renderPinDots();
+          }, 260);
+        }
+      }
+    }
+
+    function hapusSatuPin() {
+      if (!pinBuffer.length) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+      getarHaptic(8);
+    }
+
+    function hapusSemuaPin() {
+      pinBuffer = "";
+      renderPinDots();
+      const sub = document.getElementById("lockSubtitle");
+      sub.textContent = "Masukkan kode sandi";
+      sub.classList.remove("error");
+    }
+
+    function kunciAplikasi() {
+      sessionStorage.removeItem("itfintrack_unlocked");
+      pinBuffer = "";
+      renderPinDots();
+      const sub = document.getElementById("lockSubtitle");
+      sub.textContent = "Masukkan kode sandi";
+      sub.classList.remove("error");
+      document.getElementById("lockscreen").classList.remove("unlocked");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        kunciAplikasi();
+      }
+    });
 
     function formatRupiah(angka) {
       return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
@@ -468,6 +750,9 @@
     }
 
     window.onload = async function() {
+      if (sessionStorage.getItem("itfintrack_unlocked") === "1") {
+        document.getElementById("lockscreen").classList.add("unlocked");
+      }
       document.getElementById("tanggalInput").value = getHariIni();
       const badge = document.getElementById("badgeKategoriStatus");
       const kat = await apiGet('getDaftarKategori');
